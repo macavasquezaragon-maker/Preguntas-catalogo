@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHF — GRTP Theoretical Examination</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #141619;
+    --surface2: #1c1f23;
+    --border: #2a2e34;
+    --border2: #3a3f48;
+    --text: #e8eaed;
+    --muted: #8b929d;
+    --accent: #1a9c6e;
+    --accent-light: #23c98e;
+    --accent-bg: rgba(26, 156, 110, 0.1);
+    --danger: #c0392b;
+    --danger-bg: rgba(192, 57, 43, 0.1);
+    --warn: #c97d1a;
+    --warn-bg: rgba(201, 125, 26, 0.1);
+    --tag-hard: #c97d1a;
+    --tag-hard-bg: rgba(201, 125, 26, 0.12);
+    --tag-crit: #c0392b;
+    --tag-crit-bg: rgba(192, 57, 43, 0.12);
+    --rule-color: #5b8dd9;
+    --rule-bg: rgba(91, 141, 217, 0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .shell {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .ihf-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent-light);
+    background: var(--accent-bg);
+    border: 1px solid rgba(35, 201, 142, 0.2);
+    padding: 4px 10px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .header-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .q-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+  .tag-hard { background: var(--tag-hard-bg); color: var(--tag-hard); border: 1px solid rgba(201,125,26,0.2); }
+  .tag-critical { background: var(--tag-crit-bg); color: var(--tag-crit); border: 1px solid rgba(192,57,43,0.2); }
+  .tag-rule { background: var(--rule-bg); color: var(--rule-color); border: 1px solid rgba(91,141,217,0.2); }
+  .q-text {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+  .multi-note {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--border2); background: var(--surface2); }
+  .opt.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .opt.correct { border-color: var(--accent-light); background: var(--accent-bg); }
+  .opt.incorrect { border-color: var(--danger); background: var(--danger-bg); }
+  .opt.missed { border-color: var(--accent); background: var(--accent-bg); opacity: 0.6; }
+  .opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    min-width: 18px;
+    padding-top: 1px;
+  }
+  .opt.selected .opt-letter { color: var(--accent-light); }
+  .opt-check {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid var(--border2);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt.selected .opt-check,
+  .opt.correct .opt-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .opt.incorrect .opt-check { background: var(--danger); border-color: var(--danger); }
+  .opt-check::after {
+    content: '';
+    display: none;
+    width: 4px;
+    height: 8px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+  }
+  .opt.selected .opt-check::after,
+  .opt.correct .opt-check::after,
+  .opt.incorrect .opt-check::after { display: block; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+  .feedback.ok { background: var(--accent-bg); border-left: 3px solid var(--accent); color: var(--accent-light); }
+  .feedback.no { background: var(--danger-bg); border-left: 3px solid var(--danger); color: #e87060; }
+  .ref-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    gap: 12px;
+  }
+  .btn {
+    padding: 9px 20px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+  }
+  .btn:hover { background: var(--surface2); border-color: #4a5060; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); color: #0d0f12; }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* RESULTS */
+  .results { }
+  .score-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .score-number {
+    font-size: 64px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 0.5rem 0;
+  }
+  .score-sub { font-size: 13px; color: var(--muted); }
+  .verdict {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 6px 16px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .verdict-pass { background: var(--accent-bg); color: var(--accent-light); border: 1px solid rgba(35,201,142,0.25); }
+  .verdict-borderline { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(201,125,26,0.25); }
+  .verdict-fail { background: var(--danger-bg); color: #e87060; border: 1px solid rgba(192,57,43,0.25); }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .metric-val { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .breakdown-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .breakdown-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .rule-row:last-child { border-bottom: none; }
+  .rule-label { min-width: 80px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .rule-bar-wrap { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .rule-bar { height: 5px; border-radius: 3px; transition: width 0.6s ease; }
+  .rule-score { min-width: 40px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* SCREEN MANAGEMENT */
+  #exam-screen { display: block; }
+  #result-screen { display: none; }
+
+  @media (max-width: 560px) {
+    .metrics { grid-template-columns: repeat(3,1fr); }
+    .score-number { font-size: 48px; }
+    .header-top { flex-direction: column-reverse; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>IHF — GRTP Theoretical Examination</h1>
+        <div class="header-meta">Global Referee Training Program &nbsp;·&nbsp; 30 questions &nbsp;·&nbsp; Rules of the Game (July 2025 edition)</div>
+      </div>
+      <div class="ihf-badge">GRTP Level</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="pbar" style="width:3.33%"></div></div>
+    <div class="progress-info">
+      <span id="plabel">Question 1 / 30</span>
+      <span id="answered-count">0 answered</span>
+    </div>
+  </div>
+
+  <div id="exam-screen">
+    <div id="q-body"></div>
+    <div class="nav" id="nav-area"></div>
+  </div>
+
+  <div id="result-screen">
+    <div class="score-block">
+      <div class="score-sub">Final score</div>
+      <div class="score-number" id="score-pct">–</div>
+      <div class="score-sub" id="score-frac">– / 30 correct</div>
+      <div id="verdict-badge" class="verdict"></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-val" id="m-correct">–</div><div class="metric-lbl">Correct</div></div>
+      <div class="metric"><div class="metric-val" id="m-wrong">–</div><div class="metric-lbl">Incorrect</div></div>
+      <div class="metric"><div class="metric-val" id="m-pct">–</div><div class="metric-lbl">Score</div></div>
+    </div>
+    <div class="breakdown-card">
+      <div class="breakdown-title">Performance by rule</div>
+      <div id="rule-breakdown"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="reviewMode()">Review all answers</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const Q = [
+  // ── KEPT QUESTIONS (20) ──────────────────────────────────────────────────
+  {id:4,  rule:"Rule 4",  tag:"critical", text:"WHITE 5 is under 2-minute suspension but official A sends him back onto the court after 1 minute. Before the timekeeper's whistle, WHITE 5 destroys a clear chance of scoring for BLACK team. Correct decision?", multi:false, opts:["a) Free throw for BLACK team and additional suspension for WHITE 5","b) 7-metre throw for BLACK, additional suspension for WHITE 5, and further reduction of WHITE team for the remainder of the suspension time","c) 7-metre throw, disqualification of WHITE 5 without written report, and further reduction of WHITE team for the remainder of suspension time","d) 7-metre throw, disqualification of WHITE 5, further reduction of WHITE team for the remainder of WHITE 5's suspension time; written report (red and blue cards)"], correct:["d"], ref:"8:5, 16:6b, 16:9c"},
+  {id:5,  rule:"Rule 4",  tag:"hard",     text:"After the referees award a 7-metre throw to WHITE team, WHITE 27 who is designated to take the throw commits a faulty substitution. Correct decision?", multi:true, opts:["a) Free throw for BLACK team","b) 7-metre throw for WHITE team","c) Goalkeeper throw for BLACK team","d) 2-minute suspension for WHITE 27"], correct:["b","d"], ref:"4:16, 13:9"},
+  {id:6,  rule:"Rule 6",  tag:"hard",     text:"WHITE 10 passes the ball toward his own goal area. Goalkeeper WHITE 1 jumps from the goal area and catches the ball in the air. WHITE 1 lands outside the goal area. Correct decision?", multi:false, opts:["a) Game continues without interruption","b) Goalkeeper throw for WHITE team","c) Free throw for BLACK team","d) 7-metre throw for BLACK team"], correct:["c"], ref:"6:10, 5:5"},
+  {id:7,  rule:"Rule 6",  tag:"hard",     text:"Defender BLACK 7, having done the same thing earlier in the match, runs through the goal area to get around pivot WHITE 9. BLACK 7 is already outside the goal-area line again when WHITE 9 receives the ball. WHITE 9 runs straight into BLACK 7. Correct decision?", multi:true, opts:["a) 7-metre throw for WHITE team","b) Free throw for WHITE team","c) Free throw for BLACK team","d) Progressive punishment against BLACK 7"], correct:["b","d"], ref:"6:8, 8:3"},
+  {id:8,  rule:"Rule 7",  tag:"hard",     text:"BLACK 3 makes a jump shot and WHITE 9 blocks the ball. The ball falls to the floor, and WHITE 9 picks it up with both hands and starts dribbling in a counter-attack. He throws the ball into the goal of BLACK team. Correct decision?", multi:false, opts:["a) Goal for WHITE team","b) Free throw for BLACK team","c) 2-minute suspension for WHITE 9"], correct:["b"], ref:"7:14, 7:4"},
+  {id:9,  rule:"Rule 8",  tag:"critical", text:"BLACK 8, not included in the score sheet, arrives late and runs straight from the locker room onto the court. He spoils a clear chance of scoring by pushing the jump-shooting WHITE 6 so he loses body control. Correct decision?", multi:true, opts:["a) 7-metre throw for WHITE team","b) Free throw for WHITE team","c) Disqualification of BLACK 8 without written report (red card)","d) Disqualification of BLACK 8 with written report (red and blue cards)","e) Progressive punishment against the responsible team official of BLACK team"], correct:["a","d","e"], ref:"8:2, 4:5, 8:10a"},
+  {id:11, rule:"Rule 8",  tag:"critical", text:"Team official C from BLACK team runs from the bench onto the court during a counter-attack by WHITE 5. WHITE 5 stops — the referee judges he had a clear chance of scoring. The official did not touch WHITE 5; closest distance was about 10 metres. Correct decision?", multi:true, opts:["a) Time-out","b) Free throw for WHITE team","c) 7-metre throw for WHITE team","d) Disqualification of team official C without written report (red card)","e) Disqualification of team official C with written report (red and blue cards)","f) BLACK team reduced by 1 player on court for 2 minutes","g) Referees may play advantage and whistle when the clear chance is over"], correct:["c","e","f"], ref:"8:14, 8:10a, 16:6b, 16:9c"},
+  {id:12, rule:"Rule 8",  tag:"critical", text:"WHITE team is in a counterattack. WHITE 5 passes to WHITE 7, who is alone at the goal-area line. When WHITE 5 passes, team official D from BLACK team runs onto the court and catches the ball. Correct decision?", multi:true, opts:["a) Free throw for WHITE team","b) 7-metre throw for WHITE team","c) 2-minute suspension for team official D","d) Disqualification of team official D without written report (red card)","e) Disqualification of team official D with written report (red and blue cards)","f) BLACK team reduced by 1 player for 2 minutes"], correct:["b","e","f"], ref:"8:15, 8:10a, 16:6b, 16:9c"},
+  {id:13, rule:"Rule 8",  tag:"hard",     text:"WHITE 2 wants to pass the ball to a teammate in the other half but his teammate is held by BLACK 5. BLACK 5 already received a warning for running into an opponent who did not have the ball. Correct decision?", multi:true, opts:["a) Free throw for WHITE team","b) 2-minute suspension for BLACK 5","c) Disqualification of BLACK 5 (red card)","d) Written report (blue card)"], correct:["a","b"], ref:"8:9, 8:3, 8:10a"},
+  {id:14, rule:"Rule 13", tag:"hard",     text:"The referees award a free throw for BLACK 9 but WHITE 5 still has the ball. WHITE 5 moves toward a referee and politely gives him the ball. Correct decision?", multi:false, opts:["a) 2-minute suspension for WHITE 5; free throw for BLACK from the spot where ball is now","b) Warning for WHITE 5; free throw for BLACK from the spot where ball is now","c) 2-minute suspension for WHITE 5; free throw for BLACK from where the foul was committed","d) Warning for WHITE 5; free throw for BLACK from where the foul was committed"], correct:["c"], ref:"13:8, 8:7b"},
+  {id:15, rule:"Rule 13", tag:"hard",     text:"BLACK team are in attack. The referees give a free throw to BLACK 2. Before BLACK 2 can execute it, BLACK 11 pulls WHITE 8 down. What is the correct decision?", multi:true, opts:["a) Free throw for BLACK team after whistle signal","b) Free throw for WHITE team after whistle signal","c) Time-out","d) Progressive punishment for BLACK 11","e) Direct 2-minute suspension for BLACK 11","f) Disqualification for BLACK 11 (red card)"], correct:["b","d"], ref:"13:15, 8:3, 8:7"},
+  {id:16, rule:"Rule 13", tag:"hard",     text:"The referees interrupt the game by whistle though no rule violation occurred. Immediately prior, BLACK 13 had thrown the ball toward the goal of WHITE and after the whistle it goes in without a chance for goalkeeper WHITE 1 to save it. How should the game be resumed?", multi:false, opts:["a) Free throw for BLACK team","b) Free throw for WHITE team","c) 7-metre throw for BLACK team","d) Goal for BLACK team"], correct:["b"], ref:"13:6, 12:1, 14:1"},
+  {id:19, rule:"Rule 14", tag:"hard",     text:"WHITE 4 takes a shot on goal. The ball hits the goalpost and bounces back. BLACK 4 clearly enters the goal area in order to push the ball over his team's outer goal-line. Correct decision?", multi:false, opts:["a) 7-metre throw for WHITE team","b) Throw-in for WHITE team","c) Free throw for WHITE team","d) Goalkeeper throw for BLACK team"], correct:["a"], ref:"14:8, 6:2b"},
+  {id:20, rule:"Rule 14", tag:"hard",     text:"Line player BLACK 10 legally blocks WHITE 2. BLACK 4 plays a bounce pass into open space for BLACK 10. Before BLACK 10 can receive the ball, WHITE 2 grabs his shirt. Correct decision?", multi:true, opts:["a) Free throw for BLACK team","b) 7-metre throw for BLACK team, regardless of the positions of opponents","c) 7-metre throw for BLACK team, if no other WHITE player could legally stop BLACK 10","d) Progressive punishment for WHITE 2","e) Mandatory disqualification of WHITE 2 (red card)"], correct:["c","d"], ref:"14:11, 8:7"},
+  {id:21, rule:"Rule 15", tag:"hard",     text:"WHITE 7 is in a counterattack. With one BLACK player between him and the goalkeeper, he shoots and the ball hits goalkeeper BLACK 12 in the head. BLACK 12 collapses. The ball rebounds to WHITE 9 alone at the goal-area line. WHITE 9 throws at the empty goal and just before the ball crosses the line the referee whistles — BLACK 12 needs medical care. Correct decision?", multi:true, opts:["a) Goal for WHITE team","b) 7-metre throw for WHITE team","c) Free throw for WHITE team after whistle signal","d) Time-out","e) BLACK 12 must leave the court and can only re-enter following the third attack of his team"], correct:["a","d","e"], ref:"13:7, 15:1, 15:5, 15:7"},
+  {id:22, rule:"Rule 15", tag:"hard",     text:"The court referee whistles for a free throw for WHITE team but does not see WHITE 11, who is between the goal-area line and the free-throw line. WHITE 11 receives the ball and has a clear chance of scoring. The goal-line referee noticed the situation. Correct decision?", multi:false, opts:["a) Game continues without interruption","b) Repeat the free throw after correction and whistle signal","c) Goal-line referee decides on a free throw for BLACK team","d) Goal-line referee gives WHITE 11 a warning"], correct:["b"], ref:"13:13, 15:7, 17:8"},
+  {id:24, rule:"Rule 16", tag:"critical", text:"In which of the following situations must a team be reduced by 1 player on the court for 4 minutes?", multi:true, opts:["a) A player just disqualified — when leaving he protests in a way that justifies a 2-minute suspension","b) A player just received a 2-minute suspension — when leaving he insults the referees and is disqualified","c) A player just received a 2-minute suspension for unsportsmanlike conduct — while still on court he hits an opponent and is disqualified","d) A player just received a 2-minute suspension — after crossing the sideline he returns to the court and protests; he is given an additional 2-minute suspension","e) A player just disqualified for spitting on an opponent — when leaving he pushes a referee"], correct:["a","b","e"], ref:"16:21, 16:9, 16:6"},
+  {id:25, rule:"Rule 16", tag:"critical", text:"BLACK 9 is disqualified for a serious foul against WHITE 9. Before the game is restarted, BLACK 9 hits official A from WHITE team in the face. Correct decision?", multi:false, opts:["a) Disqualification of BLACK 9 without written report; BLACK team reduced by 2 players for 2 minutes","b) Disqualification of BLACK 9 without written report; BLACK team reduced by 1 player for 4 minutes","c) No additional punishment is possible","d) Disqualification of BLACK 9 with written report; BLACK team reduced by 2 players for 2 minutes","e) Disqualification of BLACK 9 with written report; BLACK team reduced by 1 player for 4 minutes"], correct:["e"], ref:"16:19, 8:10a, 16:9d"},
+  {id:27, rule:"Rule 16", tag:"critical", text:"WHITE 5 receives a 2-minute suspension (min. 7). He complains and gets an additional 2-minute suspension. Exactly 1 minute later he runs back onto the court and is disqualified (faulty re-entry). He then insults the referees. Written report issued. What is the reduction timeline for WHITE team?", multi:false, opts:["a) −1 player 07:00–08:00; −2 players 08:00–10:00; −1 player 10:00–11:00","b) −1 player 07:00–08:00; −2 players 08:00–11:00; −1 player 11:00–12:00","c) −2 players 07:00–08:00; −3 players 08:00–10:00; −2 players 10:00–11:00","d) −2 players 07:00–08:00; −4 players 08:00–10:00; −2 players 10:00–11:00"], correct:["b"], ref:"16:22, 16:9, 16:6"},
+  {id:29, rule:"Rule 8",  tag:"hard",     text:"Which of the following actions constitute extremely unsportsmanlike conduct warranting disqualification with a written report (red and blue cards)?", multi:true, opts:["a) Repeated defending with foot or lower leg by a court player","b) A team official destroying a clear chance of scoring","c) Spitting on another person","d) Repeated delays of the game with the purpose of wasting time"], correct:["c"], ref:"8:16, 8:10a"},
+  {id:30, rule:"Rule 16", tag:"critical", text:"WHITE team are in possession. Official B from WHITE team complains about a missing suspension for BLACK team. The delegate interrupts the game and official B gets a yellow card. He complains again and receives a 2-minute suspension. He then calls the referee an 'idiot'. What are the correct decisions?", multi:true, opts:["a) WHITE team reduced by 1 player on the court for 4 minutes","b) WHITE team reduced by 2 players on the court for 2 minutes","c) WHITE team reduced by 1 player on the court for 2 minutes","d) Disqualification without written report for official B","e) Disqualification with written report for official B","f) Later in the match it is possible to give a yellow card and/or 2-min suspension to another WHITE official","g) Yellow card, 2-minute suspension and disqualification noted in the match report","h) Match restarted with free throw for WHITE team","i) Match restarted with free throw for BLACK team"], correct:["a","e","f","g","i"], ref:"16:25, 4:5, 8:10a, 16:3a"},
+
+  // ── REPLACEMENT QUESTIONS (10) ───────────────────────────────────────────
+  // Replaces Q1 (Rule 2, easy) → Rule 2 hard (team time-out + clear chance + passive)
+  {id:"R1", rule:"Rule 2",  tag:"critical", text:"WHITE team is in possession of the ball and requests a team time-out. Because of the noise, the referees do not hear the timekeeper's whistle. Only after about ten seconds, when BLACK team are in possession of the ball, the referees hear the whistle. Correct decision?", multi:true, opts:["a) Team time-out is awarded to WHITE team","b) The game is restarted with a free throw for BLACK team","c) Team time-out is not awarded","d) The game is restarted with a free throw for WHITE team"], correct:["a","d"], ref:"2:41, Clarification 3"},
+
+  // Replaces Q2 (Rule 2, easy) → Rule 2 very hard (electronic TTO + passive + Video Replay)
+  {id:"R2", rule:"Rule 2",  tag:"critical", text:"(Electronic TTO in use.) BLACK team is in attack and the referees have shown the forewarning signal for passive play. After two passes a delegate whistle sounds because official A from BLACK team has requested a team time-out. The game continues unnoticed, and the 4th pass goes to a wing player who has a clear chance of scoring. The wing player jumps to shoot and is pushed by WHITE 4, partly losing body control; the goalkeeper saves the shot. Only then do the referees notice the stoppage. Correct decision?", multi:true, opts:["a) Team time-out for BLACK team","b) Match restarted with a free throw for BLACK team","c) Match restarted with a 7-metre throw for BLACK team","d) 2-minute suspension for WHITE 4","e) No punishment for WHITE 4","f) Forewarning signal still valid — BLACK team has completed two passes","g) Forewarning signal still valid — BLACK team has completed four passes","h) Forewarning signal no longer valid because WHITE 4 is punished"], correct:["a","b","d","f"], ref:"2:53, 2:9 comment, Clarification 3 and 4"},
+
+  // Replaces Q3 (Rule 4, easy) → Rule 4 hard (extra player / 7-court players)
+  {id:"R3", rule:"Rule 4",  tag:"critical", text:"During a counter-attack by WHITE team, who have a clear chance of scoring, BLACK 3 makes a faulty substitution. The timekeeper and scorekeeper do not react, but the court referee spotted what had happened. Correct decision?", multi:false, opts:["a) Immediate suspension for BLACK 3 and free throw for WHITE team","b) Immediate suspension for BLACK 3 and 7-metre throw for WHITE team","c) Wait until the chance of scoring has passed, then suspension for BLACK 3 and free throw for WHITE team","d) Wait until the chance of scoring has passed, then suspension for BLACK 3 and an appropriate throw according to the situation"], correct:["d"], ref:"4:21, 13:2, Guideline 13:2"},
+
+  // Replaces Q10 (Rule 16/8 overlap, already covered) → Rule 5 goalkeeper hard
+  {id:"R4", rule:"Rule 5",  tag:"hard",     text:"The referees give a free throw for WHITE team at the goal-area line of WHITE team. Goalkeeper WHITE 1 is standing with one foot in the goal area and one foot in the playing area. He passes the ball to WHITE 8, who scores a goal. Correct decision?", multi:false, opts:["a) Goal for WHITE team","b) Repetition of the free throw outside the goal area of WHITE team","c) Free throw for BLACK team at the goal-area line of WHITE team","d) 7-metre throw for WHITE team"], correct:["a"], ref:"5:10, 5:3"},
+
+  // Replaces Q15 dupe theme → Rule 7 passive play hard
+  {id:"R5", rule:"Rule 7",  tag:"hard",     text:"WHITE team is in attack. The referees notice a passive tendency and show the forewarning signal. WHITE 9 tries to pass to WHITE 2 but the pass is blocked by BLACK 8 and bounces back to WHITE 9. WHITE 9 tries to break through but is rewarded a free throw. WHITE 8 executes the free throw by passing to WHITE 2. How many passes have been completed under the forewarning signal?", multi:false, opts:["a) 1","b) 2","c) 3","d) 4"], correct:["b"], ref:"7:30, Clarification 4"},
+
+  // Replaces Q17 (Rule 14, straightforward) → Rule 4 hard: extra player during injury time-out
+  {id:"R6", rule:"Rule 4",  tag:"critical", text:"There is a time-out due to an injury of WHITE 6. The referees give permission for two people from WHITE team to enter the court. Official A from WHITE team assists WHITE 6. Official C from WHITE team then pursues BLACK 5 into the substitution area of BLACK team and hits him in the face. Correct decision?", multi:true, opts:["a) Disqualification of official A from WHITE team with written report; WHITE team reduced by 1 player for 2 minutes","b) The game is restarted with the throw that corresponds to the reason for interruption","c) 2-minute suspension for official A from WHITE team; WHITE team reduced by 1 player for 2 minutes","d) Free throw for BLACK team","e) Disqualification without written report of official A from WHITE team; WHITE team reduced by 1 player for 2 minutes","f) After medical care on the court, WHITE 6 must leave and may only re-enter following the third attack of his team"], correct:["a","b","f"], ref:"4:30, 8:10a, 16:6b, 15:7"},
+
+  // Replaces Q18 (Rule 14, simple advantage) → Rule 10 throw-off area complex
+  {id:"R7", rule:"Rule 10", tag:"hard",     text:"(With throw-off area.) BLACK team want to execute a fast throw-off. BLACK 9 has the ball and one foot completely inside the throw-off area; the other foot is outside. The referees whistle for the execution. Before BLACK 9 moves the other foot inside the throw-off area, he throws the ball into the empty goal of WHITE team. Correct decision?", multi:true, opts:["a) Goal for BLACK team","b) Free throw for WHITE team","c) Correction; new throw-off for BLACK team after whistle signal","d) The throw is executed correctly because the referees approved the position by giving the whistle signal","e) The referees should have waited until the thrower was entirely inside the throw-off area before whistling"], correct:["d","e"], ref:"10:9, Guideline 10:3"},
+
+  // Replaces Q23 (Rule 16/8 overlap already in Q10) → Rule 12 goalkeeper throw hard
+  {id:"R8", rule:"Rule 12", tag:"hard",     text:"Goalkeeper BLACK 1 loses the ball while executing a goalkeeper throw. The ball bounces in the direction of the playing area, where BLACK 6 is waiting. WHITE 2 dives over the goal area and pushes the ball, which is in the air, over the sideline. Correct decision?", multi:false, opts:["a) Goalkeeper throw for WHITE team after whistle signal","b) Throw-in for BLACK team","c) Free throw for BLACK team","d) 7-metre throw for BLACK team"], correct:["d"], ref:"12:8, 14:1a, 5:10"},
+
+  // Replaces Q26 (Rule 16 half-time, covered) → Rule 18 timekeeper/delegate hard
+  {id:"R9", rule:"Rule 18", tag:"hard",     text:"WHITE team is in possession of the ball at the free-throw line of BLACK team. The technical delegate interrupts the game and explains to the referees that official A from BLACK team has insulted him. Correct decision?", multi:true, opts:["a) Warning for official A from BLACK team; written report","b) Disqualification of official A from BLACK team with written report (red and blue cards)","c) The game is restarted with a free throw for WHITE team at the substitution area of BLACK team","d) The game is restarted with a free throw for WHITE team at the free-throw line of BLACK team"], correct:["b","d"], ref:"18:4, 8:10a, 13:3"},
+
+  // Replaces Q28 (Rule 17, straightforward) → Rule 4 hard: 7-player tactic complex scenario
+  {id:"R10", rule:"Rule 4", tag:"critical", text:"WHITE team plays with 7 court players (without goalkeeper). WHITE team scores a goal. BLACK team want to execute a fast throw-off. BLACK 6 is inside the throw-off area with his entire body and the ball. The referees whistle for the execution. WHITE 8 clearly enters the throw-off area with active arms trying to block the ball, interfering with the execution. BLACK 6 nonetheless executes the throw-off as a direct shot at the empty goal — the ball crosses the outer goal line. Correct decision?", multi:true, opts:["a) Goalkeeper throw for WHITE team","b) New throw-off after whistle signal","c) Free throw for BLACK team","d) 7-metre throw for BLACK team","e) Time-out","f) Progressive punishment for WHITE 8","g) Direct 2-minute suspension for WHITE 8","h) Disqualification for WHITE 8 (red card)"], correct:["d","f"], ref:"10:12, 8:7, 4:11, Clarification 8"}
+];
+
+// Sort by id to keep logical order
+Q.sort((a,b) => {
+  const n = x => typeof x === 'number' ? x : parseInt(x.replace('R','')) + 100;
+  return n(a.id) - n(b.id);
+});
+
+let cur = 0;
+let ans = Q.map(() => []);
+let submitted = false;
+
+function calcCorrect(idx) {
+  const q = Q[idx];
+  const sel = ans[idx];
+  return q.correct.every(c => sel.includes(c)) && sel.every(s => q.correct.includes(s));
+}
+
+function totalCorrect() { return Q.reduce((s,_,i) => s + (calcCorrect(i)?1:0), 0); }
+function totalAnswered() { return ans.filter(a => a.length > 0).length; }
+
+function render(idx) {
+  const q = Q[idx];
+  const sel = ans[idx];
+  const isMulti = q.multi;
+
+  const tagHtml = q.tag === 'critical'
+    ? '<span class="tag tag-critical">critical</span>'
+    : '<span class="tag tag-hard">advanced</span>';
+
+  let optHtml = '';
+  q.opts.forEach((opt) => {
+    const m = opt.match(/^([a-z]+)\)\s*(.*)/s);
+    const letter = m ? m[1] : opt[0];
+    const txt = m ? m[2] : opt.substring(3);
+    const isSel = sel.includes(letter);
+    let cls = 'opt';
+    if (submitted) {
+      if (q.correct.includes(letter) && isSel) cls += ' correct';
+      else if (!q.correct.includes(letter) && isSel) cls += ' incorrect';
+      else if (q.correct.includes(letter) && !isSel) cls += ' missed';
+    } else if (isSel) cls += ' selected';
+
+    optHtml += `<div class="${cls}" onclick="toggle(${idx},'${letter}')">
+      <div class="opt-check"></div>
+      <span class="opt-letter">${letter})</span>${txt}</div>`;
+  });
+
+  let fbHtml = '';
+  if (submitted) {
+    const ok = calcCorrect(idx);
+    fbHtml = `<div class="feedback ${ok?'ok':'no'}">${ok ? '✓ Correct' : '✗ Incorrect — correct answer(s): ' + q.correct.join(', ')}</div>
+    <div class="ref-note">Reference: ${q.ref}</div>`;
+  }
+
+  document.getElementById('q-body').innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num">Q${idx+1} / ${Q.length}</span>
+        ${tagHtml}
+        <span class="tag tag-rule">${q.rule}</span>
+      </div>
+      <div class="q-text">${q.text}</div>
+      ${isMulti ? '<div class="multi-note">// select all correct answers — multiple may apply</div>' : '<div class="multi-note">// select the correct answer — one or more options may apply</div>'}
+      <div class="options">${optHtml}</div>
+      ${fbHtml}
+    </div>`;
+
+  updateProgress(idx);
+  renderNav(idx);
+}
+
+function updateProgress(idx) {
+  const pct = ((idx + 1) / Q.length * 100).toFixed(1);
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('plabel').textContent = `Question ${idx+1} / ${Q.length}`;
+  document.getElementById('answered-count').textContent = `${totalAnswered()} answered`;
+}
+
+function renderNav(idx) {
+  const nav = document.getElementById('nav-area');
+  let left = idx > 0 ? `<button class="btn" onclick="go(${idx-1})">← Previous</button>` : `<span></span>`;
+  let right = '';
+  if (!submitted) {
+    right = idx < Q.length - 1
+      ? `<button class="btn btn-primary" onclick="go(${idx+1})">Next →</button>`
+      : `<button class="btn btn-primary" onclick="submitExam()">Submit exam</button>`;
+  } else {
+    right = idx < Q.length - 1
+      ? `<button class="btn btn-primary" onclick="go(${idx+1})">Next →</button>`
+      : `<button class="btn btn-primary" onclick="showResults()">View results</button>`;
+  }
+  nav.innerHTML = left + right;
+}
+
+function go(idx) { cur = idx; render(cur); window.scrollTo(0,0); }
+
+function toggle(qIdx, letter) {
+  if (submitted) return;
+  const a = ans[qIdx];
+  const pos = a.indexOf(letter);
+  if (pos >= 0) a.splice(pos, 1); else a.push(letter);
+  render(qIdx);
+}
+
+function submitExam() {
+  submitted = true;
+  render(cur);
+}
+
+function showResults() {
+  document.getElementById('exam-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const correct = totalCorrect();
+  const pct = Math.round(correct / Q.length * 100);
+
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('score-pct').style.color = pct >= 75 ? 'var(--accent-light)' : pct >= 60 ? 'var(--warn)' : '#e87060';
+  document.getElementById('score-frac').textContent = `${correct} / ${Q.length} correct`;
+  document.getElementById('m-correct').textContent = correct;
+  document.getElementById('m-wrong').textContent = Q.length - correct;
+  document.getElementById('m-pct').textContent = pct + '%';
+
+  const badge = document.getElementById('verdict-badge');
+  if (pct >= 75) { badge.textContent = 'GRTP Pass — meets IHF standard (≥75%)'; badge.className = 'verdict verdict-pass'; }
+  else if (pct >= 60) { badge.textContent = 'Borderline — additional preparation required'; badge.className = 'verdict verdict-borderline'; }
+  else { badge.textContent = 'Below standard — significant preparation needed'; badge.className = 'verdict verdict-fail'; }
+
+  // Rule breakdown
+  const ruleMap = {};
+  Q.forEach((q, i) => {
+    if (!ruleMap[q.rule]) ruleMap[q.rule] = {t:0, c:0};
+    ruleMap[q.rule].t++;
+    if (calcCorrect(i)) ruleMap[q.rule].c++;
+  });
+  let brkHtml = '';
+  Object.keys(ruleMap).sort().forEach(r => {
+    const g = ruleMap[r];
+    const rp = Math.round(g.c/g.t*100);
+    const col = rp >= 75 ? 'var(--accent)' : rp >= 50 ? 'var(--warn)' : 'var(--danger)';
+    brkHtml += `<div class="rule-row">
+      <span class="rule-label">${r.replace('Rule ','R')}</span>
+      <div class="rule-bar-wrap"><div class="rule-bar" style="width:${rp}%;background:${col}"></div></div>
+      <span class="rule-score">${g.c}/${g.t}</span>
+    </div>`;
+  });
+  document.getElementById('rule-breakdown').innerHTML = brkHtml;
+  window.scrollTo(0,0);
+}
+
+function reviewMode() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('exam-screen').style.display = 'block';
+  cur = 0;
+  render(0);
+  window.scrollTo(0,0);
+}
+
+render(0);
+</script>
+</body>
+</html>
